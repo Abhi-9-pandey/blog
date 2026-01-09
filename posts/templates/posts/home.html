@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Blog</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'posts/style.css' %}">
+</head>
+<body>
+    <h1>Welcome to My Blog</h1>
+    {% if user.is_authenticated %}
+        <p>
+            Welcome, {{ user.username }}!
+            <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+            <!-- <a href="{% url 'logout' %}">Logout</a> | -->
+            <a href="{% url 'create_post' %}">+ New Post</a>
+        </p>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}">Login</a> |
+            <a href="{% url 'signup' %}">Signup</a>
+        </p>
+    {% endif %}
+    <ul>
+        {% for post in posts %}
+            <li>
+                <h2><a href="{% url 'post_detail' post.id %}">{{ post.title }}</a></h2>
+                <p>{{ post.content|truncatewords:30 }}</p>
+                <small>By {{ post.author.username }} on {{ post.created_at }}</small>
+            </li>
+        {% empty %}
+            <li>No posts yet!</li>
+        {% endfor %}
+    </ul>    
+</body>
+</html>
